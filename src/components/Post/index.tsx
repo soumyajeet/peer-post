@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useDropzone, type Accept, type FileRejection } from 'react-dropzone';
 import { getCurrentUser, type CurrentUser } from '../../data/auth';
 import { useOnlineUsers } from '../../hooks/useOnlineUsers';
 import { getPosts, savePost, updatePostLikes, type PostRecord } from '../../data/posts';
@@ -26,6 +27,16 @@ type Attachment = {
 };
 
 const allowedFileExtensions = /\.(zip|jpe?g|png|gif|webp|pdf|docx?|xlsx?)$/i;
+const acceptedUploadTypes: Accept = {
+  'application/zip': ['.zip'],
+  'application/x-zip-compressed': ['.zip'],
+  'image/*': [],
+  'application/pdf': ['.pdf'],
+  'application/msword': ['.doc'],
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+  'application/vnd.ms-excel': ['.xls'],
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+};
 const isAllowedFile = (file: File) => (
   allowedFileExtensions.test(file.name) || file.type.startsWith('image/')
 );
@@ -159,6 +170,50 @@ const PostDetail = ({ postId }: { postId: string }) => {
   const canParticipate = isAdmin || isJoined;
   const onlineUsers = useOnlineUsers(currentUser, postId);
   const youtubeEmbedUrl = post ? getYoutubeEmbedUrl(post.youtubeUrl) : '';
+
+  const addFiles = (selectedFiles: File[]) => {
+    if (!isAdmin) {
+      setErrorMessage('Only an admin can attach files.');
+      return;
+    }
+
+    const invalidFiles = selectedFiles.filter((file) => !isAllowedFile(file));
+
+    if (invalidFiles.length > 0) {
+      setErrorMessage(`Unsupported file type: ${invalidFiles.map((file) => file.name).join(', ')}`);
+    }
+
+    const validFiles = selectedFiles.filter(isAllowedFile);
+    const nextAttachments = validFiles.map((file) => {
+      const url = URL.createObjectURL(file);
+      objectUrlsRef.current.push(url);
+      return { id: crypto.randomUUID(), file, url };
+    });
+
+    setAttachments((existing) => [...existing, ...nextAttachments]);
+  };
+
+  const onDrop = (acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
+    addFiles(acceptedFiles);
+
+    if (rejectedFiles.length > 0) {
+      const rejectedNames = rejectedFiles.map(({ file }) => file.name);
+      setErrorMessage(`Unsupported file type: ${rejectedNames.join(', ')}`);
+    } else if (acceptedFiles.length > 0) {
+      setErrorMessage('');
+    }
+  };
+
+  const {
+    getInputProps,
+    getRootProps,
+    isDragActive,
+  } = useDropzone({
+    accept: acceptedUploadTypes,
+    disabled: !isAdmin,
+    multiple: true,
+    onDrop,
+  });
 
   useEffect(() => () => {
     objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
@@ -330,31 +385,6 @@ const PostDetail = ({ postId }: { postId: string }) => {
     }
   };
 
-  const addFiles = (event: ChangeEvent<HTMLInputElement>) => {
-    if (!isAdmin) {
-      setErrorMessage('Only an admin can attach files.');
-      event.target.value = '';
-      return;
-    }
-
-    const selectedFiles = Array.from(event.target.files ?? []);
-    const invalidFiles = selectedFiles.filter((file) => !isAllowedFile(file));
-
-    if (invalidFiles.length > 0) {
-      setErrorMessage(`Unsupported file type: ${invalidFiles.map((file) => file.name).join(', ')}`);
-    }
-
-    const validFiles = selectedFiles.filter(isAllowedFile);
-    const nextAttachments = validFiles.map((file) => {
-      const url = URL.createObjectURL(file);
-      objectUrlsRef.current.push(url);
-      return { id: crypto.randomUUID(), file, url };
-    });
-
-    setAttachments((existing) => [...existing, ...nextAttachments]);
-    event.target.value = '';
-  };
-
   const removeAttachment = (attachmentId: string) => {
     setAttachments((existing) => {
       const attachment = existing.find((item) => item.id === attachmentId);
@@ -482,16 +512,23 @@ const PostDetail = ({ postId }: { postId: string }) => {
                   onChange={(event) => setEditYoutubeUrl(event.target.value)}
                 />
               </label>
-              <label className="post-file-input">
-                Upload files
-                <span>ZIP, images, PDF, Word, or Excel files</span>
-                <input
-                  type="file"
-                  multiple
-                  accept=".zip,image/*,.pdf,.doc,.docx,.xls,.xlsx"
-                  onChange={addFiles}
-                />
-              </label>
+              <div
+                {...getRootProps({
+                  className: `post-dropzone${isDragActive ? ' is-drag-active' : ''}`,
+                  'aria-label': 'Upload ZIP, image, PDF, Word, or Excel files',
+                })}
+              >
+                <input {...getInputProps()} />
+                <span className="post-dropzone-icon" aria-hidden="true">
+                  {isDragActive ? '↓' : '＋'}
+                </span>
+                <span className="post-dropzone-title">
+                  {isDragActive ? 'Drop files to attach' : 'Drag files here, or browse'}
+                </span>
+                <span className="post-dropzone-hint">
+                  ZIP, images, PDF, Word, and Excel files
+                </span>
+              </div>
               {attachments.length > 0 && (
                 <ul className="attachment-list" aria-label="Uploaded files">
                   {attachments.map(({ id, file, url }) => (
