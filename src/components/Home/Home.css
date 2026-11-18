@@ -182,6 +182,12 @@
   font-size: 13px;
 }
 
+.feed-loading {
+  margin: 0 0 18px;
+  color: var(--dashboard-muted);
+  font-size: 13px;
+}
+
 .dashboard-users {
   padding: 24px 18px;
 }

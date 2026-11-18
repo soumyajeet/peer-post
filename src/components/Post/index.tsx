@@ -3,7 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { useDropzone, type Accept, type FileRejection } from 'react-dropzone';
 import { getCurrentUser, type CurrentUser } from '../../data/auth';
 import { useOnlineUsers } from '../../hooks/useOnlineUsers';
-import { getPosts, savePost, updatePostLikes, type PostRecord } from '../../data/posts';
+import {
+  fetchApiPosts,
+  getPosts,
+  savePost,
+  updatePostLikes,
+  type PostRecord,
+} from '../../data/posts';
 import { isPostMember, joinPost } from '../../data/postMembership';
 import DirectChat from '../DirectChat';
 import UserProfile from '../UserProfile';
@@ -165,6 +171,47 @@ const PostDetail = ({ postId }: { postId: string }) => {
   const [editContent, setEditContent] = useState(loadedData.post?.content ?? '');
   const [editYoutubeUrl, setEditYoutubeUrl] = useState(loadedData.post?.youtubeUrl ?? '');
   const objectUrlsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    if (loadedData.post) {
+      return;
+    }
+
+    let isActive = true;
+    fetchApiPosts()
+      .then((apiPosts) => {
+        const apiPost = apiPosts.find((item) => String(item.id) === postId);
+        if (!isActive || !apiPost) {
+          return;
+        }
+
+        const remotePost: PostRecord = {
+          id: String(apiPost.id),
+          title: apiPost.title,
+          category: apiPost.category,
+          style: ['morning', 'color', 'weekend', 'outside', 'edit', 'small'][apiPost.id % 6],
+          content: '',
+          youtubeUrl: '',
+          likes: 0,
+        };
+
+        setPost(remotePost);
+        setEditTitle(remotePost.title);
+        setEditCategory(remotePost.category);
+        setEditContent(remotePost.content);
+        setEditYoutubeUrl('');
+        setErrorMessage('');
+      })
+      .catch((error) => {
+        if (isActive) {
+          setErrorMessage(error instanceof Error ? error.message : 'Unable to load this post');
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [loadedData.post, postId]);
 
   const isAdmin = currentUser?.role === 'admin';
   const canParticipate = isAdmin || isJoined;

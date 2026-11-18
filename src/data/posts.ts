@@ -8,6 +8,12 @@ export type PostRecord = {
   likes: number;
 };
 
+export type ApiPostRecord = {
+  id: number;
+  category: string;
+  title: string;
+};
+
 const storageKey = 'learning-manager-posts';
 
 export const initialPosts: PostRecord[] = [
@@ -58,4 +64,25 @@ export const updatePostLikes = (postId: string, liked: boolean): number => {
   const likes = Math.max(0, post.likes + (liked ? 1 : -1));
   savePost({ ...post, likes });
   return likes;
+};
+
+export const fetchApiPosts = async (): Promise<ApiPostRecord[]> => {
+  const response = await fetch('https://back-stack-0cff.onrender.com/post');
+
+  if (!response.ok) {
+    throw new Error(`Unable to load posts (${response.status}).`);
+  }
+
+  const data: unknown = await response.json();
+  if (!Array.isArray(data)) {
+    throw new Error('Post data has an invalid format.');
+  }
+
+  return data.filter((item): item is ApiPostRecord => (
+    typeof item === 'object'
+    && item !== null
+    && typeof (item as ApiPostRecord).id === 'number'
+    && typeof (item as ApiPostRecord).category === 'string'
+    && typeof (item as ApiPostRecord).title === 'string'
+  ));
 };

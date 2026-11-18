@@ -1,7 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './Home.css';
-import { getPosts, initialPosts } from '../../data/posts';
+import {
+  fetchApiPosts,
+  getPosts,
+  initialPosts,
+  type ApiPostRecord,
+  type PostRecord,
+} from '../../data/posts';
 import { getCurrentUser } from '../../data/auth';
 import type { CurrentUser } from '../../data/auth';
 import { useOnlineUsers } from '../../hooks/useOnlineUsers';
@@ -9,17 +15,42 @@ import DirectChat from '../DirectChat';
 import UserProfile from '../UserProfile';
 
 const Home = () => {
-  const [postData] = useState(() => {
+  const [posts, setPosts] = useState<(ApiPostRecord | PostRecord)[]>(() => {
     try {
-      return { posts: getPosts(), error: '' };
-    } catch (error) {
-      return {
-        posts: initialPosts,
-        error: error instanceof Error ? error.message : 'Unable to load posts',
-      };
+      const savedPosts = getPosts();
+      return savedPosts.length ? savedPosts : initialPosts;
+    } catch {
+      return initialPosts;
     }
   });
-  const { posts, error: postError } = postData;
+  const [postError, setPostError] = useState('');
+  const [isLoadingPosts, setIsLoadingPosts] = useState(true);
+
+  useEffect(() => {
+    let isActive = true;
+
+    fetchApiPosts()
+      .then((apiPosts) => {
+        if (isActive) {
+          setPosts(apiPosts);
+          setPostError('');
+        }
+      })
+      .catch((error) => {
+        if (isActive) {
+          setPostError(error instanceof Error ? error.message : 'Unable to load posts');
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoadingPosts(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
   const [userData] = useState(() => {
     try {
       return { user: getCurrentUser(), error: '' };
@@ -47,6 +78,7 @@ const Home = () => {
           <span className="post-count">{posts.length} posts</span>
         </header>
 
+        {isLoadingPosts && <p className="feed-loading" role="status">Loading posts...</p>}
         <section className="post-grid" aria-label="Post thumbnails">
           {posts.map((post) => (
             <Link
@@ -55,7 +87,7 @@ const Home = () => {
               to={`/post/${post.id}`}
               aria-label={`Open post: ${post.title}, category ${post.category}`}
             >
-              <div className={`post-thumbnail thumbnail-${post.style}`}>
+              <div className={`post-thumbnail thumbnail-${'style' in post ? post.style : ['morning', 'color', 'weekend', 'outside', 'edit', 'small'][post.id % 6]}`}>
                 <span className="thumbnail-label">{post.category}</span>
                 <span className="thumbnail-title">{post.title}</span>
               </div>
