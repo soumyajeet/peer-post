@@ -17,8 +17,24 @@ export type ApiPostRecord = {
 const storageKey = 'learning-manager-posts';
 
 export const initialPosts: PostRecord[] = [
-  { id: 'quiet-mornings', title: 'Quiet mornings', category: 'JOURNAL', style: 'morning', content: 'A few notes on making space for slower mornings.', youtubeUrl: '', likes: 0 },
-  { id: 'a-little-color', title: 'A little color', category: 'DESIGN', style: 'color', content: 'A collection of colors and ideas that caught my eye.', youtubeUrl: '', likes: 0 },
+  { 
+    id: 'attention', 
+    title: 'ATTENTION ', 
+    category: 'STUDY', 
+    style: 'morning', 
+    content: 'Attention is a mental process by which we select only one stimulus among a number of stimuli and attend to it. It is not possible for an individual to pay attention to several things at a time. He always selects one thing among various  things and then attends to it. Attention is a must for knowing (Cognition), feeling (Affection) and doing (Conation).Attention improves efficiency, sensation, perception, retention and as such is a must for acquiring knowledge and skill.', 
+    youtubeUrl: 'https://youtu.be/nc8seEvHGHw?si=mwXtP8SXyZp4Kppd', 
+    likes: 1 
+  },
+  { 
+    id: 'prashat', 
+    title: 'PRASHAST  App for inclusive education ', 
+    category: 'STUDY', 
+    style: 'color', 
+    content: 'The PRASHAST (Pre-Assessment Holistic Screening Tool) app is a school-based screening tool developed by CIET-NCERT under the Ministry of Education to help educators identify students who may need further evaluation for 21 disability categories recognized under the Rights of Persons with Disabilities (RPwD) Act, 2016. ', 
+    youtubeUrl: 'https://youtu.be/sZvy9cwyki8?si=oZN7Ig31nBllNzIF', 
+    likes: 3 
+  },
   { id: 'weekend-notes', title: 'Weekend notes', category: 'LIFESTYLE', style: 'weekend', content: 'Small moments from a restorative weekend.', youtubeUrl: '', likes: 0 },
   { id: 'somewhere-outside', title: 'Somewhere outside', category: 'TRAVEL', style: 'outside', content: 'A reminder to get outside and explore somewhere new.', youtubeUrl: '', likes: 0 },
   { id: 'the-everyday-edit', title: 'The everyday edit', category: 'INSPIRATION', style: 'edit', content: 'A few useful ideas for the everyday.', youtubeUrl: '', likes: 0 },
