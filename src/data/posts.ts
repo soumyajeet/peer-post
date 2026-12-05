@@ -35,10 +35,42 @@ export const initialPosts: PostRecord[] = [
     youtubeUrl: 'https://youtu.be/sZvy9cwyki8?si=oZN7Ig31nBllNzIF', 
     likes: 3 
   },
-  { id: 'weekend-notes', title: 'Weekend notes', category: 'LIFESTYLE', style: 'weekend', content: 'Small moments from a restorative weekend.', youtubeUrl: '', likes: 0 },
-  { id: 'somewhere-outside', title: 'Somewhere outside', category: 'TRAVEL', style: 'outside', content: 'A reminder to get outside and explore somewhere new.', youtubeUrl: '', likes: 0 },
-  { id: 'the-everyday-edit', title: 'The everyday edit', category: 'INSPIRATION', style: 'edit', content: 'A few useful ideas for the everyday.', youtubeUrl: '', likes: 0 },
-  { id: 'small-things', title: 'Small things', category: 'JOURNAL', style: 'small', content: 'Noticing the little things that make a day.', youtubeUrl: '', likes: 0 },
+  { 
+    id: 'folk-pedagogy', 
+    title: 'Folk Pedagogy ', 
+    category: 'STUDY', 
+    style: 'weekend', 
+    content: `Folk pedagogy refers to both the culturally inherited wisdom of communities and the intuitive, everyday beliefs teachers hold about how students learn. In educational theory and classroom practice, this concept shapes a teacher's daily activities in two distinct ways: through cultural tools used in instruction and through implicit mental models that guide classroom behavior.`, 
+    youtubeUrl: '', 
+    likes: 1 
+  },
+  { 
+    id: 'somewhere-outside', 
+    title: 'Somewhere outside', 
+    category: 'TRAVEL', 
+    style: 'outside', 
+    content: 'A reminder to get outside and explore somewhere new.', 
+    youtubeUrl: '', 
+    likes: 0 
+  },
+  { 
+    id: 'the-everyday-edit', 
+    title: 'The everyday edit', 
+    category: 'INSPIRATION', 
+    style: 'edit', 
+    content: 'A few useful ideas for the everyday.', 
+    youtubeUrl: '', 
+    likes: 0 
+  },
+  { 
+    id: 'small-things', 
+    title: 'Small things', 
+    category: 'JOURNAL', 
+    style: 'small', 
+    content: 'Noticing the little things that make a day.', 
+    youtubeUrl: '', 
+    likes: 0 
+  },
 ];
 
 export const getPosts = (): PostRecord[] => {
